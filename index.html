@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Social-Media-Dashboard · Kurt Summer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap hero-inner">
+      <div>
+        <p class="eyebrow">Social-Media-Dashboard</p>
+        <h1>Alle Marken. Alle Kanäle. <span class="gold">Auf einen Blick.</span></h1>
+        <p class="lede" id="lede">Die Zahlen werden geladen …</p>
+      </div>
+      <div class="hero-side">
+        <div class="seg" role="radiogroup" aria-label="Zeitraum">
+          <button type="button" role="radio" data-days="7" aria-checked="false">7 Tage</button>
+          <button type="button" role="radio" data-days="30" aria-checked="true">30 Tage</button>
+          <button type="button" role="radio" data-days="90" aria-checked="false">90 Tage</button>
+        </div>
+        <p class="range" id="range">–</p>
+        <p class="updated" id="updated">–</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="kpis" id="kpis" aria-label="Kennzahlen über alle Marken">
+      <article class="kpi" data-kpi="followers"><div class="kpi-icon">👥</div><p class="kpi-label">Follower gesamt</p><p class="kpi-value">–</p><p class="kpi-delta"></p></article>
+      <article class="kpi" data-kpi="net"><div class="kpi-icon">📈</div><p class="kpi-label">Neue Follower (netto)</p><p class="kpi-value">–</p><p class="kpi-delta"></p></article>
+      <article class="kpi" data-kpi="views"><div class="kpi-icon">👁️</div><p class="kpi-label">Aufrufe</p><p class="kpi-value">–</p><p class="kpi-delta"></p></article>
+      <article class="kpi" data-kpi="interactions"><div class="kpi-icon">💬</div><p class="kpi-label">Interaktionen</p><p class="kpi-value">–</p><p class="kpi-delta"></p></article>
+      <article class="kpi" data-kpi="content"><div class="kpi-icon">🎬</div><p class="kpi-label">Beiträge</p><p class="kpi-value">–</p><p class="kpi-delta"></p></article>
+    </section>
+
+    <section class="grid-2">
+      <article class="card span-2">
+        <div class="card-head">
+          <div><h2>Aufrufe pro Tag</h2><p class="sub">Alle Kanäle einer Marke zusammengezählt</p></div>
+        </div>
+        <div class="chart-box tall"><canvas id="chartTrend" aria-label="Aufrufe pro Tag je Marke" role="img"></canvas></div>
+      </article>
+      <article class="card">
+        <div class="card-head"><div><h2>Anteil an den Aufrufen</h2><p class="sub">Welche Marke die meisten Aufrufe holt</p></div></div>
+        <div class="chart-box donut"><canvas id="chartShare" aria-label="Anteil der Aufrufe je Marke" role="img"></canvas></div>
+      </article>
+      <article class="card">
+        <div class="card-head"><div><h2>Follower je Kanal</h2><p class="sub">Stand am Ende des Zeitraums</p></div></div>
+        <div class="chart-box"><canvas id="chartFollowers" aria-label="Follower je Kanal" role="img"></canvas></div>
+      </article>
+    </section>
+
+    <section>
+      <h2 class="section-title">Die Marken</h2>
+      <div class="brands" id="brands"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div><h2>Alle Kanäle im Überblick</h2><p class="sub">Zum Sortieren auf eine Spalte klicken</p></div>
+      </div>
+      <div class="table-wrap">
+        <table class="table" id="table">
+          <thead>
+            <tr>
+              <th data-sort="label">Kanal</th>
+              <th data-sort="followers" class="num">Follower</th>
+              <th data-sort="net" class="num">Netto</th>
+              <th data-sort="views" class="num">Aufrufe</th>
+              <th data-sort="reach" class="num">Reichweite</th>
+              <th data-sort="interactions" class="num">Interaktionen</th>
+              <th data-sort="rate" class="num">pro 100 Aufrufe</th>
+              <th data-sort="content" class="num">Beiträge</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="section-title">Kanäle im Detail</h2>
+      <div class="tabs" id="tabs" role="tablist" aria-label="Marke"></div>
+      <div class="channels" id="channels"></div>
+    </section>
+
+    <details class="card glossary">
+      <summary>Was die Zahlen bedeuten</summary>
+      <dl>
+        <dt>Follower</dt><dd>Stand am letzten Tag des Zeitraums mit einem Wert über 0. Bei YouTube die Abonnenten.</dd>
+        <dt>Netto</dt><dd>Gewonnene minus verlorene Follower im Zeitraum.</dd>
+        <dt>Aufrufe</dt><dd>Instagram und Facebook: wie oft Inhalte angezeigt wurden. TikTok und YouTube: Videoaufrufe.</dd>
+        <dt>Reichweite</dt><dd>Erreichte Personen, Tag für Tag zusammengezählt. Nur Instagram und TikTok.</dd>
+        <dt>Interaktionen</dt><dd>Likes, Kommentare, Shares und Saves. Bei YouTube Likes und Kommentare.</dd>
+        <dt>pro 100 Aufrufe</dt><dd>Interaktionen geteilt durch Aufrufe, mal 100. Zeigt, wie stark ein Kanal zum Mitmachen bewegt.</dd>
+        <dt>Vergleich</dt><dd>Die Prozentzahl unter einer Kennzahl vergleicht mit dem gleich langen Zeitraum direkt davor, sobald dafür Daten vorliegen.</dd>
+        <dt>Verzögerung</dt><dd>YouTube liefert Aufrufe erst nach zwei bis drei Tagen. Der laufende Tag ist bei allen Kanälen noch unvollständig.</dd>
+      </dl>
+    </details>
+  </main>
+
+  <footer class="wrap footer">
+    <p>Daten: Metricool · aktualisiert automatisch jeden Morgen</p>
+    <p id="errors" class="errors" hidden></p>
+  </footer>
+</body>
+</html>
