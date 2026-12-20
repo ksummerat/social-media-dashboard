@@ -135,7 +135,9 @@ function renderKpis(cur, before, prevCovered) {
     if (!prevCovered) { d.textContent = 'Vergleich folgt, sobald genug Verlauf da ist'; return; }
     const p = total(before, k);
     if (k === 'followers') {
-      if (v != null && p != null) { const diff = v - p; d.textContent = signed(diff) + ' ggü. Vorzeitraum'; d.classList.add(diff >= 0 ? 'up' : 'down'); }
+      // nur Kanäle vergleichen, die in beiden Zeiträumen eine Follower-Zahl haben
+      const pairs = cur.map((r, i) => [r.followers, before[i].followers]).filter(([a, b]) => a != null && b != null);
+      if (pairs.length) { const diff = pairs.reduce((s, [a, b]) => s + a - b, 0); d.textContent = signed(diff) + ' ggü. Vorzeitraum'; d.classList.add(diff >= 0 ? 'up' : 'down'); }
       return;
     }
     if (k === 'net') { if (p != null) d.textContent = 'Vorzeitraum: ' + signed(p); return; }
