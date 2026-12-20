@@ -1,10 +1,11 @@
 # Social-Media-Dashboard
 
-Zahlen aller Marken aus Metricool, als Webseite auf GitHub Pages.
+Zahlen aller Marken aus Metricool, als Webseite auf GitHub Pages:
+https://ksummerat.github.io/social-media-dashboard/
 
 - `index.html`, `style.css`, `app.js`: die Seite
-- `data/data.json`: die Tageswerte (wird automatisch aktualisiert)
-- `scripts/fetch_metricool.py`: holt die Zahlen über die Metricool-API
-- `.github/workflows/update.yml`: läuft jeden Morgen um 7 Uhr (Wiener Zeit) und lässt sich unter „Actions“ auch von Hand starten
+- `data/data.json`: die Tageswerte je Kanal
+- `scripts/merge_metricool.py`: fügt eine Metricool-Antwort in `data/data.json` ein
 
-Benötigtes Secret: `METRICOOL_TOKEN` (Metricool → Kontoeinstellungen → API).
+Die Zahlen holt jeden Morgen ein geplanter Claude-Task über die Metricool-Verbindung
+(ohne Metricool-API), schreibt sie mit dem Skript ein und lädt sie hier hoch.
