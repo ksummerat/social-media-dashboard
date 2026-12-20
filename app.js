@@ -26,7 +26,25 @@ const iso = (d) => d.toISOString().slice(0, 10);
 const deDate = (s) => toDate(s).toLocaleDateString('de-DE', {day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC'});
 const shortDate = (s) => toDate(s).toLocaleDateString('de-DE', {day: '2-digit', month: '2-digit', timeZone: 'UTC'});
 
-const state = {data: null, days: 30, sort: {key: 'views', dir: -1}, tab: BRANDS[0].name, charts: {}};
+const state = {data: null, days: 30, sort: {key: 'views', dir: -1}, tab: BRANDS[0].name, charts: {},
+  brands: new Set(BRANDS.map((b) => b.name)), nets: new Set(Object.keys(NETWORKS))};
+
+/* Kanal-Auswahl, im Browser gemerkt */
+(function restoreSelection() {
+  try {
+    const s = JSON.parse(localStorage.getItem('sm-auswahl') || 'null');
+    if (s && Array.isArray(s.brands) && Array.isArray(s.nets)) {
+      state.brands = new Set(s.brands.filter((n) => BRANDS.some((b) => b.name === n)));
+      state.nets = new Set(s.nets.filter((n) => n in NETWORKS));
+    }
+  } catch (e) { /* Auswahl einfach zurücksetzen */ }
+})();
+function saveSelection() {
+  try { localStorage.setItem('sm-auswahl', JSON.stringify({brands: [...state.brands], nets: [...state.nets]})); } catch (e) { /* egal */ }
+}
+const isOn = (c) => state.brands.has(c.brand) && state.nets.has(c.network);
+const activeChannels = () => state.data.channels.filter(isOn);
+const activeBrands = () => BRANDS.filter((b) => state.brands.has(b.name) && state.data.channels.some((c) => c.brand === b.name && isOn(c)));
 
 function el(tag, attrs = {}, ...kids) {
   const e = document.createElement(tag);
@@ -89,8 +107,12 @@ function renderAll() {
   }
   const dates = windowDates(end, state.days);
   const prev = windowDates(end, state.days, 1);
-  const cur = state.data.channels.map((c) => summarize(c, dates));
-  const before = state.data.channels.map((c) => summarize(c, prev));
+  renderPicker();
+  const chans = activeChannels();
+  if (!chans.length) { renderEmpty(); return; }
+  document.querySelectorAll('.hide-when-empty').forEach((x) => { x.hidden = false; });
+  const cur = chans.map((c) => summarize(c, dates));
+  const before = chans.map((c) => summarize(c, prev));
   const prevCovered = before.reduce((s, r) => s + r.covered, 0) >= cur.reduce((s, r) => s + r.covered, 0) * 0.6;
 
   document.getElementById('range').textContent = deDate(dates[0]) + ' – ' + deDate(end);
@@ -118,7 +140,7 @@ function renderLede(cur) {
   const net = total(cur, 'net');
   const top = cur.filter((r) => r.views != null).sort((a, b) => b.views - a.views)[0];
   lede.replaceChildren(
-    'In den letzten ' + state.days + ' Tagen kamen alle Kanäle zusammen auf ', el('b', {}, fmt(views)), ' Aufrufe und ',
+    'In den letzten ' + state.days + ' Tagen kamen ' + (cur.length === state.data.channels.length ? 'alle Kanäle' : 'die ' + cur.length + ' ausgewählten Kanäle') + ' zusammen auf ', el('b', {}, fmt(views)), ' Aufrufe und ',
     el('b', {}, signed(net)), ' Follower netto.',
     ...(top ? [' Spitzenreiter ist ', el('b', {}, top.label), ' mit ', el('b', {}, fmt(top.views)), ' Aufrufen.'] : [])
   );
@@ -175,8 +197,8 @@ function gradient(canvas, color) {
 
 function renderTrend(dates) {
   const canvas = document.getElementById('chartTrend');
-  const datasets = BRANDS.map((b) => {
-    const chans = state.data.channels.filter((c) => c.brand === b.name);
+  const datasets = activeBrands().map((b) => {
+    const chans = activeChannels().filter((c) => c.brand === b.name);
     const data = dates.map((d) => {
       let s = null;
       chans.forEach((c) => { const v = num(((c.days || {})[d] || {}).views); if (v != null) s = (s || 0) + v; });
@@ -197,11 +219,12 @@ function renderTrend(dates) {
 
 function renderShare(cur) {
   const canvas = document.getElementById('chartShare');
-  const vals = BRANDS.map((b) => total(cur.filter((r) => r.brand === b.name), 'views') || 0);
+  const brands = activeBrands();
+  const vals = brands.map((b) => total(cur.filter((r) => r.brand === b.name), 'views') || 0);
   const sum = vals.reduce((a, b) => a + b, 0);
   makeChart('share', canvas, {
     type: 'doughnut',
-    data: {labels: BRANDS.map((b) => b.name), datasets: [{data: vals, backgroundColor: BRANDS.map((b) => b.color), borderColor: '#171b33', borderWidth: 3, hoverOffset: 8}]},
+    data: {labels: brands.map((b) => b.name), datasets: [{data: vals, backgroundColor: brands.map((b) => b.color), borderColor: '#171b33', borderWidth: 3, hoverOffset: 8}]},
     options: {
       maintainAspectRatio: false, cutout: '64%',
       plugins: {
@@ -229,7 +252,7 @@ function renderFollowers(cur) {
 
 function renderBrands(cur) {
   const box = document.getElementById('brands');
-  box.replaceChildren(...BRANDS.map((b) => {
+  box.replaceChildren(...activeBrands().map((b) => {
     const rows = cur.filter((r) => r.brand === b.name);
     const net = total(rows, 'net');
     return el('article', {class: 'brand', style: '--c:' + b.color, tabindex: '0', role: 'button', 'aria-label': b.name + ' im Detail ansehen',
@@ -274,7 +297,9 @@ function renderTable(cur) {
 
 function renderTabs() {
   const box = document.getElementById('tabs');
-  box.replaceChildren(...BRANDS.map((b) => el('button', {type: 'button', class: 'tab', role: 'tab', style: '--c:' + b.color, 'aria-selected': String(state.tab === b.name), onclick: () => openTab(b.name, false)},
+  const list = activeBrands();
+  if (list.length && !list.some((b) => b.name === state.tab)) state.tab = list[0].name;
+  box.replaceChildren(...list.map((b) => el('button', {type: 'button', class: 'tab', role: 'tab', style: '--c:' + b.color, 'aria-selected': String(state.tab === b.name), onclick: () => openTab(b.name, false)},
     el('span', {class: 'dot', style: '--n:' + b.color}), b.name)));
 }
 
@@ -283,7 +308,7 @@ function openTab(name, scroll) {
   renderTabs();
   const end = lastDate();
   const dates = windowDates(end, state.days);
-  renderChannels(state.data.channels.map((c) => summarize(c, dates)), dates);
+  renderChannels(activeChannels().map((c) => summarize(c, dates)), dates);
   if (scroll) document.getElementById('tabs').scrollIntoView({behavior: 'smooth', block: 'start'});
 }
 
@@ -292,7 +317,7 @@ function stat(label, value, cls) { return el('div', {}, el('dt', {}, label), el(
 function renderChannels(cur, dates) {
   const box = document.getElementById('channels');
   Object.keys(state.charts).filter((k) => k.startsWith('spark-')).forEach((k) => { state.charts[k].destroy(); delete state.charts[k]; });
-  const chans = state.data.channels.filter((c) => c.brand === state.tab);
+  const chans = activeChannels().filter((c) => c.brand === state.tab);
   const cards = chans.map((c) => {
     const r = cur.find((x) => x.key === c.key);
     const n = NETWORKS[c.network];
@@ -330,6 +355,37 @@ function renderChannels(cur, dates) {
     });
   });
 }
+
+/* Auswahlleiste */
+function pickButton(label, color, on, onClick) {
+  return el('button', {type: 'button', class: 'pick', style: '--n:' + color, 'aria-pressed': String(on), onclick: onClick},
+    el('span', {class: 'dot'}), label, el('span', {class: 'check', 'aria-hidden': 'true'}, on ? '✓' : ''));
+}
+function toggle(set, key) {
+  if (set.has(key)) set.delete(key); else set.add(key);
+  saveSelection();
+  renderAll();
+}
+function renderPicker() {
+  const present = (fn) => state.data.channels.some(fn);
+  document.getElementById('pickBrands').replaceChildren(...BRANDS.filter((b) => present((c) => c.brand === b.name))
+    .map((b) => pickButton(b.name, b.color, state.brands.has(b.name), () => toggle(state.brands, b.name))));
+  document.getElementById('pickNets').replaceChildren(...Object.entries(NETWORKS).filter(([k]) => present((c) => c.network === k))
+    .map(([k, n]) => pickButton(n.label, n.color, state.nets.has(k), () => toggle(state.nets, k))));
+  const on = activeChannels().length, all = state.data.channels.length;
+  document.getElementById('pickCount').replaceChildren(el('b', {}, String(on)), ' von ' + all + ' Kanälen ausgewählt');
+  document.getElementById('pickAll').disabled = on === all;
+}
+function renderEmpty() {
+  document.querySelectorAll('.hide-when-empty').forEach((x) => { x.hidden = true; });
+  document.getElementById('lede').textContent = 'Keine Kanäle ausgewählt. Wähle oben mindestens eine Marke und ein Netzwerk.';
+}
+document.getElementById('pickAll').addEventListener('click', () => {
+  state.brands = new Set(BRANDS.map((b) => b.name));
+  state.nets = new Set(Object.keys(NETWORKS));
+  saveSelection();
+  if (state.data) renderAll();
+});
 
 /* Start */
 document.querySelectorAll('.seg button').forEach((b) => b.addEventListener('click', () => {

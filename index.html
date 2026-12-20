@@ -33,7 +33,22 @@
   </header>
 
   <main class="wrap">
-    <section class="kpis" id="kpis" aria-label="Kennzahlen über alle Marken">
+    <section class="filter" id="auswahl" aria-label="Kanäle auswählen">
+      <div class="filter-row">
+        <span class="filter-label">Marken</span>
+        <div class="pick-group" id="pickBrands" role="group" aria-label="Marken auswählen"></div>
+      </div>
+      <div class="filter-row">
+        <span class="filter-label">Netzwerke</span>
+        <div class="pick-group" id="pickNets" role="group" aria-label="Netzwerke auswählen"></div>
+      </div>
+      <div class="filter-row filter-foot">
+        <span class="filter-count" id="pickCount">–</span>
+        <button type="button" class="pick-reset" id="pickAll">Alle auswählen</button>
+      </div>
+    </section>
+
+    <section class="kpis hide-when-empty" id="kpis" aria-label="Kennzahlen über alle Marken">
       <article class="kpi" data-kpi="followers"><div class="kpi-icon">👥</div><p class="kpi-label">Follower gesamt</p><p class="kpi-value">–</p><p class="kpi-delta"></p></article>
       <article class="kpi" data-kpi="net"><div class="kpi-icon">📈</div><p class="kpi-label">Neue Follower (netto)</p><p class="kpi-value">–</p><p class="kpi-delta"></p></article>
       <article class="kpi" data-kpi="views"><div class="kpi-icon">👁️</div><p class="kpi-label">Aufrufe</p><p class="kpi-value">–</p><p class="kpi-delta"></p></article>
@@ -41,7 +56,7 @@
       <article class="kpi" data-kpi="content"><div class="kpi-icon">🎬</div><p class="kpi-label">Beiträge</p><p class="kpi-value">–</p><p class="kpi-delta"></p></article>
     </section>
 
-    <section class="grid-2">
+    <section class="grid-2 hide-when-empty">
       <article class="card span-2">
         <div class="card-head">
           <div><h2>Aufrufe pro Tag</h2><p class="sub">Alle Kanäle einer Marke zusammengezählt</p></div>
@@ -58,12 +73,12 @@
       </article>
     </section>
 
-    <section>
+    <section class="hide-when-empty">
       <h2 class="section-title">Die Marken</h2>
       <div class="brands" id="brands"></div>
     </section>
 
-    <section class="card">
+    <section class="card hide-when-empty">
       <div class="card-head">
         <div><h2>Alle Kanäle im Überblick</h2><p class="sub">Zum Sortieren auf eine Spalte klicken</p></div>
       </div>
@@ -86,7 +101,7 @@
       </div>
     </section>
 
-    <section>
+    <section class="hide-when-empty">
       <h2 class="section-title">Kanäle im Detail</h2>
       <div class="tabs" id="tabs" role="tablist" aria-label="Marke"></div>
       <div class="channels" id="channels"></div>

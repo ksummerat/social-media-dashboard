@@ -45,6 +45,24 @@ h1 { font-family: "Playfair Display", Georgia, serif; font-weight: 700; font-siz
 .range { margin: 0; font-size: 13px; color: var(--text); }
 .updated { margin: 0; font-size: 12px; color: var(--muted); }
 
+/* Kanal-Auswahl */
+.filter { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 20px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 12px; }
+.filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.filter-label { width: 90px; flex: none; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; font-weight: 600; }
+.pick-group { display: flex; flex-wrap: wrap; gap: 8px; }
+.pick { font: inherit; font-size: 14px; font-weight: 500; display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; cursor: pointer; border: 1px solid var(--line); background: transparent; color: var(--muted); transition: background .2s, color .2s, border-color .2s; }
+.pick .dot { background: var(--n); opacity: .5; }
+.pick[aria-pressed="true"] { color: var(--text); border-color: var(--n); background: color-mix(in srgb, var(--n) 18%, transparent); }
+.pick[aria-pressed="true"] .dot { opacity: 1; }
+.pick .check { width: 14px; text-align: center; font-size: 12px; }
+.pick:focus-visible, .pick-reset:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.filter-foot { justify-content: space-between; border-top: 1px solid var(--line); padding-top: 12px; }
+.filter-count { color: var(--muted); font-size: 13px; }
+.filter-count b { color: var(--text); }
+.pick-reset { font: inherit; font-size: 13px; color: var(--gold); background: none; border: 0; cursor: pointer; padding: 4px 0; }
+.pick-reset[disabled] { color: var(--muted); cursor: default; opacity: .6; }
+@media (max-width: 600px) { .filter-label { width: 100%; } }
+
 /* KPIs */
 .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; }
 @media (min-width: 1000px) { .kpis { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
